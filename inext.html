@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App quản lý lịch cá nhân</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2563eb, #16a34a);
+      color: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.95;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      margin-top: 18px;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-done {
+      background: #16a34a;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #dc2626;
+      color: white;
+    }
+
+    .btn-small {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters button {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .filters button.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .task {
+      border: 1px solid #e5e7eb;
+      border-left: 7px solid #2563eb;
+      border-radius: 14px;
+      padding: 15px;
+      background: #ffffff;
+    }
+
+    .task.overdue {
+      border-left-color: #dc2626;
+      background: #fff5f5;
+    }
+
+    .task.today {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .task.soon {
+      border-left-color: #f97316;
+    }
+
+    .task.safe {
+      border-left-color: #16a34a;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .task h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.overdue {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.today {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.soon {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge.safe {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .meta {
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .note {
+      margin-top: 8px;
+      padding: 10px;
+      background: #f9fafb;
+      border-radius: 10px;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #6b7280;
+      padding: 30px;
+      border: 1px dashed #d1d5db;
+      border-radius: 14px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 22px;
+    }
+
+    .summary-box span {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>App quản lý lịch cá nhân</h1>
+      <p>Quản lý lịch cắt tóc, thay dầu, đi chơi, bảo dưỡng, khám sức khỏe... theo chu kỳ. App tự báo còn bao nhiêu ngày, đến hạn hoặc quá hạn.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Thêm công việc</h2>
+        <form id="taskForm">
+          <label for="name">Tên công việc</label>
+          <input id="name" type="text" placeholder="Ví dụ: Cắt tóc, thay dầu xe..." required />
+
+          <label for="category">Nhóm công việc</label>
+          <select id="category">
+            <option value="Cá nhân">Cá nhân</option>
+            <option value="Xe cộ">Xe cộ</option>
+            <option value="Gia đình">Gia đình</option>
+            <option value="Sức khỏe">Sức khỏe</option>
+            <option value="Giải trí">Giải trí</option>
+            <option value="Khác">Khác</option>
+          </select>
+
+          <label for="lastDate">Lần thực hiện gần nhất</label>
+          <input id="lastDate" type="date" required />
+
+          <label for="cycle">Chu kỳ lặp lại</label>
+          <select id="cycle">
+            <option value="7">7 ngày</option>
+            <option value="14">14 ngày</option>
+            <option value="30">30 ngày</option>
+            <option value="45">45 ngày</option>
+            <option value="60">60 ngày</option>
+            <option value="90">90 ngày</option>
+            <option value="180">180 ngày</option>
+            <option value="365">1 năm</option>
+          </select>
+
+          <label for="remindBefore">Nhắc trước hạn</label>
+          <select id="remindBefore">
+            <option value="1">Trước 1 ngày</option>
+            <option value="3">Trước 3 ngày</option>
+            <option value="7">Trước 7 ngày</option>
+            <option value="14">Trước 14 ngày</option>
+          </select>
+
+          <label for="note">Ghi chú</label>
+          <textarea id="note" placeholder="Ví dụ: tiệm quen, loại dầu cần thay, địa điểm đi chơi..."></textarea>
+
+          <button class="btn-primary" type="submit">Lưu công việc</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách cần theo dõi</h2>
+
+        <div class="summary">
+          <div class="summary-box">
+            <strong id="totalCount">0</strong>
+            <span>Tổng việc</span>
+          </div>
+          <div class="summary-box">
+            <strong id="overdueCount">0</strong>
+            <span>Quá hạn</span>
+          </div>
+          <div class="summary-box">
+            <strong id="todayCount">0</strong>
+            <span>Đến hạn</span>
+          </div>
+          <div class="summary-box">
+            <strong id="soonCount">0</strong>
+            <span>Sắp đến hạn</span>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button type="button" class="active" onclick="setFilter('all', this)">Tất cả</button>
+          <button type="button" onclick="setFilter('overdue', this)">Quá hạn</button>
+          <button type="button" onclick="setFilter('soon', this)">Sắp đến hạn</button>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "personal_schedule_tasks_v1";
+    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentFilter = "all";
+
+    const taskForm = document.getElementById("taskForm");
+    const taskList = document.getElementById("taskList");
+
+    document.getElementById("lastDate").valueAsDate = new Date();
+
+    taskForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const task = {
+        id: Date.now(),
+        name: document.getElementById("name").value.trim(),
+        category: document.getElementById("category").value,
+        lastDate: document.getElementById("lastDate").value,
+        cycle: Number(document.getElementById("cycle").value),
+        remindBefore: Number(document.getElementById("remindBefore").value),
+        note: document.getElementById("note").value.trim(),
+        createdAt: new Date().toISOString()
+      };
+
+      tasks.push(task);
+      saveTasks();
+      taskForm.reset();
+      document.getElementById("lastDate").valueAsDate = new Date();
+      renderTasks();
+    });
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function addDays(dateString, days) {
+      const date = new Date(dateString + "T00:00:00");
+      date.setDate(date.getDate() + days);
+      return date;
+    }
+
+    function daysBetween(dateA, dateB) {
+      const oneDay = 1000 * 60 * 60 * 24;
+      const start = new Date(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const end = new Date(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.ceil((end - start) / oneDay);
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString("vi-VN");
+    }
+
+    function getTaskStatus(task) {
+      const today = new Date();
+      const dueDate = addDays(task.lastDate, task.cycle);
+      const daysLeft = daysBetween(today, dueDate);
+
+      let status = "safe";
+      let text = `Còn ${daysLeft} ngày`;
+
+      if (daysLeft < 0) {
+        status = "overdue";
+        text = `Quá hạn ${Math.abs(daysLeft)} ngày`;
+      } else if (daysLeft === 0) {
+        status = "today";
+        text = "Đến hạn hôm nay";
+      } else if (daysLeft <= task.remindBefore) {
+        status = "soon";
+        text = `Sắp đến hạn: còn ${daysLeft} ngày`;
+      }
+
+      return { status, text, dueDate, daysLeft };
+    }
+
+    function renderTasks() {
+      const enrichedTasks = tasks
+        .map(task => ({ ...task, info: getTaskStatus(task) }))
+        .sort((a, b) => a.info.dueDate - b.info.dueDate);
+
+      const total = tasks.length;
+      const overdue = enrichedTasks.filter(t => t.info.status === "overdue").length;
+      const today = enrichedTasks.filter(t => t.info.status === "today").length;
+      const soon = enrichedTasks.filter(t => t.info.status === "soon").length;
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("overdueCount").textContent = overdue;
+      document.getElementById("todayCount").textContent = today;
+      document.getElementById("soonCount").textContent = soon;
+
+      let filteredTasks = enrichedTasks;
+      if (currentFilter === "overdue") {
+        filteredTasks = enrichedTasks.filter(t => t.info.status === "overdue");
+      }
+      if (currentFilter === "soon") {
+        filteredTasks = enrichedTasks.filter(t => t.info.status === "soon" || t.info.status === "today");
+      }
+
+      if (filteredTasks.length === 0) {
+        taskList.innerHTML = `<div class="empty">Chưa có công việc phù hợp. Hãy thêm lịch đầu tiên để app bắt đầu nhắc bạn.</div>`;
+        return;
+      }
+
+      taskList.innerHTML = filteredTasks.map(task => `
+        <div class="task ${task.info.status}">
+          <div class="task-top">
+            <div>
+              <h3>${escapeHTML(task.name)}</h3>
+              <div class="meta">
+                Nhóm: ${escapeHTML(task.category)}<br>
+                Lần gần nhất: ${formatDate(new Date(task.lastDate + "T00:00:00"))}<br>
+                Chu kỳ: ${task.cycle} ngày<br>
+                Hạn tiếp theo: ${formatDate(task.info.dueDate)}
+              </div>
+            </div>
+            <span class="badge ${task.info.status}">${task.info.text}</span>
+          </div>
+
+          ${task.note ? `<div class="note">${escapeHTML(task.note)}</div>` : ""}
+
+          <div class="actions">
+            <button class="btn-done btn-small" onclick="markDone(${task.id})">Đã làm hôm nay</button>
+            <button class="btn-delete btn-small" onclick="deleteTask(${task.id})">Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function markDone(id) {
+      tasks = tasks.map(task => {
+        if (task.id === id) {
+          return {
+            ...task,
+            lastDate: new Date().toISOString().slice(0, 10)
+          };
+        }
+        return task;
+      });
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      const ok = confirm("Bạn có chắc muốn xóa công việc này không?");
+      if (!ok) return;
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    function setFilter(filter, button) {
+      currentFilter = filter;
+      document.querySelectorAll(".filters button").forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+      renderTasks();
+    }
+
+    function escapeHTML(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
